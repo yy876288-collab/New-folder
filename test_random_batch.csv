@@ -1,0 +1,6 @@
+soil_id,nitrogen,phosphorus,potassium,ph_level
+SOIL_BATCH_1,7,4,84,6.7
+SOIL_BATCH_2,22,25,183,5.4
+SOIL_BATCH_3,34,31,61,6.5
+SOIL_BATCH_4,45,21,291,5.2
+SOIL_BATCH_5,45,27,159,8.4

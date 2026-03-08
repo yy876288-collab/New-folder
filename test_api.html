@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+
+<body>
+    <input type="file" id="f">
+    <button id="b">Test Batch Upload</button>
+    <pre id="o"></pre>
+    <script>
+        document.getElementById('b').addEventListener('click', async () => {
+            const formData = new FormData();
+            formData.append('target_crop', 'TOMATO');
+            formData.append('soil_file', document.getElementById('f').files[0]);
+
+            try {
+                const res = await fetch('http://localhost:3000/api/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+                const txt = await res.text();
+                document.getElementById('o').textContent = "Status: " + res.status + "\n" + txt;
+            } catch (e) {
+                document.getElementById('o').textContent = e.message;
+            }
+        });
+    </script>
+</body>
+
+</html>

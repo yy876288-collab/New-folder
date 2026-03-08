@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriPulse Precision Agriculture</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                </svg>
+                AgriPulse
+            </div>
+            <p class="subtitle">AI-Powered Soil Nutrient Analysis</p>
+        </header>
+
+        <!-- Main Content Grid -->
+        <main class="main-grid">
+
+            <!-- Left Column: Input Form & History -->
+            <div class="left-col">
+                <section class="card input-section">
+                    <h2>Analyze Soil Data</h2>
+                    <form id="uploadForm">
+                        <div class="form-group">
+                            <label for="targetCrop">Target Crop</label>
+                            <select id="targetCrop" name="targetCrop" required>
+                                <option value="" disabled selected>Select a crop...</option>
+                                <option value="TOMATO">Tomato</option>
+                                <option value="WHEAT">Wheat</option>
+                                <option value="RICE">Rice</option>
+                                <option value="MAIZE">Maize</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="csvFile">Soil Nutrient Data (.CSV)</label>
+                            <div class="file-upload-wrapper" id="dropZone">
+                                <input type="file" id="csvFile" name="csvFile" accept=".csv" required>
+                                <div class="upload-placeholder">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" class="upload-icon"
+                                        stroke="currentColor" stroke-width="2">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+                                    </svg>
+                                    <span>Drag & drop or click to upload CSV</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary" id="analyzeBtn">Analyze Soil Profile</button>
+                        <div id="loading" class="loading hidden">Processing data with AI...</div>
+                        <div id="errorMsg" class="error-msg hidden"></div>
+                    </form>
+                </section>
+
+                <!-- History Section -->
+                <section class="card history-section mt-4 hidden no-print" id="historySection">
+                    <h3>Recent Analyses</h3>
+                    <ul id="historyList" class="history-list">
+                        <!-- Populated dynamically -->
+                    </ul>
+                </section>
+            </div>
+
+            <!-- Right Column: Dashboard Results (Hidden by default) -->
+            <section id="resultsSection" class="results-section hidden">
+                <div class="dashboard-header">
+                    <h2>Analysis Results</h2>
+                    <div class="header-actions">
+                        <span id="soilIdDisplay" class="badge"></span>
+                        <button id="printBtn" class="btn-secondary no-print">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2">
+                                </path>
+                                <rect x="6" y="14" width="12" height="8"></rect>
+                            </svg>
+                            Print Report
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Top Metrics -->
+                <div class="metrics-grid">
+                    <div class="metric-card score-card">
+                        <h3>Suitability Score</h3>
+                        <div class="score-circle" id="scoreCircle">
+                            <span id="scoreValue">100%</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <h3>Overall Health</h3>
+                        <div id="healthBadge" class="health-badge status-optimal">Optimal</div>
+
+                        <h3 class="mt-4">Critical Deficiencies</h3>
+                        <ul id="deficienciesList" class="deficiency-list">
+                            <!-- Populated dynamically -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Chart Visualization -->
+                <div class="card chart-card mt-4">
+                    <h3>Nutrient Analysis vs Ideal Minimums</h3>
+                    <div class="chart-container">
+                        <canvas id="nutrientChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recommendations -->
+                <div class="card recommendation-card mt-4">
+                    <h3>Action Plan</h3>
+                    <p id="fertilizerPlan" class="action-text"></p>
+                </div>
+
+                <!-- AI Explanation -->
+                <div class="card ai-card mt-4">
+                    <div class="ai-header">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path
+                                d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                            </path>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                        </svg>
+                        <h3>AI Insights</h3>
+                    </div>
+                    <p id="aiExplanation" class="ai-text"></p>
+                </div>
+
+                <!-- Developer JSON View -->
+                <div class="card mt-4 json-card no-print">
+                    <div class="json-header">
+                        <h3>Raw JSON Schema (For Judges)</h3>
+                    </div>
+                    <pre id="jsonOutput" class="json-content"></pre>
+                </div>
+
+            </section>
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>
